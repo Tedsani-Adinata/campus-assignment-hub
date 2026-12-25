@@ -1,0 +1,817 @@
+@import "tailwindcss";
+
+@theme {
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  --font-sans: "Google Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-brand: "Playfair Display", Georgia, serif;
+  --color-mintbg: #ebebeb;
+  --color-brand: #10367d;
+  --color-skyaccent: #74b4da;
+  --color-darkpill: #10367d;
+  --color-cardyellow: #fdefc8;
+  --color-cardblue: #d5eaf6;
+  --color-cardpink: #fddce0;
+  --color-cardmint: #d8f5e3;
+  --color-cardlavender: #e7dfff;
+  --color-cardpeach: #ffe4d6;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+  --dur-press: 130ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 280ms;
+  --dur-toast: 360ms;
+
+  /* Liquid Glass material, optical depth & spring physics tokens */
+  --lg-blur: 2.5px;
+  --lg-blur-fallback: 10px;
+  --lg-saturation: 190%;
+  --lg-ease-spring: linear(
+    0,
+    0.06 2%,
+    0.23 4.5%,
+    0.5 7.5%,
+    0.73 10.5%,
+    0.9 13.5%,
+    1.02 17%,
+    1.08 20.5%,
+    1.09 23.5%,
+    1.07 27%,
+    1.03 31.5%,
+    1 37%,
+    0.99 43%,
+    0.995 53%,
+    1
+  );
+  --lg-dur-spring: 520ms;
+  --lg-dur-exit: 180ms;
+  --lg-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --lg-focus-ring: 0 0 0 2px rgb(16 54 125 / 0.9), 0 0 0 5px rgb(16 54 125 / 0.25);
+}
+
+@layer base {
+  html {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+    background-color: #ebebeb;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    overflow-wrap: anywhere;
+    background-color: transparent;
+    font-family: var(--font-sans);
+    color: #18181b;
+  }
+
+  /* Fixed scenic backdrop layer positioned above html fallback and below #root */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: url("/background.jpg") center / cover no-repeat;
+    pointer-events: none;
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-darkpill);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  a, button, input, select, textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(16, 54, 125, 0.08);
+  }
+}
+
+@layer components {
+  /* Tactile pointer-down feedback for pressable controls */
+  .motion-press {
+    transition:
+      transform var(--dur-press) var(--ease-out),
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease,
+      opacity var(--dur-fast) ease;
+  }
+
+  .motion-press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .motion-press-subtle {
+    transition:
+      transform var(--dur-press) var(--ease-out),
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease;
+  }
+
+  .motion-press-subtle:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  /* Interactive card surface: outer hit-target stays still; inner surface moves */
+  .motion-card-surface {
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out),
+      background-color var(--dur-fast) ease;
+  }
+
+  .motion-card-lift:active .motion-card-surface {
+    transform: scale(0.985);
+    transition-duration: var(--dur-press);
+  }
+
+  /* Trailing icon micro-glide on fine pointer hover */
+  .motion-arrow-glide {
+    transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .motion-card-lift:hover .motion-card-surface {
+      transform: translate3d(0, -3px, 0);
+      box-shadow: 0 10px 24px -12px rgba(24, 24, 27, 0.14);
+    }
+
+    .group:hover .motion-arrow-glide {
+      transform: translate3d(3px, 0, 0);
+    }
+
+    .motion-icon-lift {
+      transition:
+        transform var(--dur-fast) var(--ease-out),
+        background-color var(--dur-fast) ease,
+        color var(--dur-fast) ease;
+    }
+
+    .motion-icon-lift:hover {
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .motion-icon-lift:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+  }
+
+  /* Trigger-anchored dropdown with asymmetric enter/exit */
+  .motion-dropdown {
+    transform-origin: top center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, -4px, 0) scale(0.96);
+    transition:
+      opacity 120ms var(--ease-out),
+      transform 140ms var(--ease-out),
+      visibility 0ms linear 140ms;
+  }
+
+  .motion-dropdown[data-open="true"] {
+    will-change: transform, opacity;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 135ms var(--ease-out),
+      transform 200ms var(--ease-out),
+      visibility 0ms linear 0ms;
+  }
+
+  /* Collapsible panel with coordinated opacity and subtle settle */
+  .motion-reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 180ms var(--ease-out),
+      opacity 130ms var(--ease-out),
+      visibility 0ms linear 180ms;
+  }
+
+  .motion-reveal[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 240ms var(--ease-out),
+      opacity 190ms var(--ease-out),
+      visibility 0ms linear 0ms;
+  }
+
+  .motion-reveal > div {
+    min-height: 0;
+    overflow: hidden;
+    transform: translate3d(0, -4px, 0);
+    transition: transform 220ms var(--ease-out);
+  }
+
+  .motion-reveal[data-open="true"] > div {
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* Shared-element sliding indicator using GPU-composited clip-path */
+  .motion-clip-indicator {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      clip-path 320ms var(--ease-out),
+      opacity 140ms ease;
+  }
+
+  .motion-clip-indicator[data-ready="true"] {
+    opacity: 1;
+  }
+
+  .motion-clip-indicator[data-instant="true"] {
+    transition: opacity 140ms ease;
+  }
+
+  /* ── Liquid Glass Materials (chrome & control layer only; never content) ── */
+  .lg-chrome {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.56) 0%,
+      rgb(255 255 255 / 0.42) 100%
+    );
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.92),
+      inset 0 0 0 1px rgb(255 255 255 / 0.58),
+      0 0 0 1px rgb(15 23 42 / 0.05),
+      0 8px 22px -12px rgb(13 21 38 / 0.22),
+      0 1px 3px rgb(13 21 38 / 0.06);
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+
+  .lg-chrome-dark {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(
+      180deg,
+      rgb(16 54 125 / 0.78) 0%,
+      rgb(12 40 94 / 0.86) 100%
+    );
+    -webkit-backdrop-filter: blur(14px) saturate(185%);
+    backdrop-filter: blur(14px) saturate(185%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.34),
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      0 12px 30px -10px rgb(10 25 60 / 0.44),
+      0 2px 6px -2px rgb(10 25 60 / 0.22);
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+
+  .lg-chrome-active {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(
+      180deg,
+      rgb(22 70 148 / 0.88) 0%,
+      rgb(16 54 125 / 0.94) 100%
+    );
+    -webkit-backdrop-filter: blur(12px) saturate(185%);
+    backdrop-filter: blur(12px) saturate(185%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.32),
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      0 8px 20px -8px rgb(16 54 125 / 0.42);
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+
+  .lg-popover {
+    background: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.76) 0%,
+      rgb(255 255 255 / 0.66) 100%
+    );
+    -webkit-backdrop-filter: blur(14px) saturate(190%);
+    backdrop-filter: blur(14px) saturate(190%);
+    border-color: rgb(255 255 255 / 0.45);
+    box-shadow:
+      inset 1.5px 1.5px 0 -0.5px rgb(255 255 255 / 0.95),
+      inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.55),
+      0 18px 40px -14px rgb(13 21 38 / 0.28),
+      0 4px 12px -4px rgb(13 21 38 / 0.12);
+  }
+
+  /* Tier-2 denser Liquid Glass for primary content panels (keeps text crisp & AA-compliant) */
+  .lg-panel {
+    background: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.88) 0%,
+      rgb(255 255 255 / 0.80) 100%
+    );
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    box-shadow:
+      inset 1.5px 1.5px 0 -0.5px rgb(255 255 255 / 0.92),
+      inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.48),
+      inset 0 0 0 1px rgb(255 255 255 / 0.36),
+      0 18px 42px -20px rgb(13 21 38 / 0.24),
+      0 4px 12px -4px rgb(13 21 38 / 0.1);
+  }
+
+  @media (max-width: 767px) {
+    .lg-popover {
+      background: #ffffff;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: 0 8px 24px rgb(24 24 27 / 0.12);
+    }
+  }
+
+  /* Pointer-reactive radial specular sheen (sits behind text/icons/active pill) */
+  .lg-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      120px circle at var(--lg-mx, 30%) var(--lg-my, 0%),
+      rgb(255 255 255 / 0.36),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .lg-chrome-dark.lg-sheen::after {
+    background: radial-gradient(
+      160px circle at var(--lg-mx, 30%) var(--lg-my, 0%),
+      rgb(255 255 255 / 0.18),
+      transparent 68%
+    );
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lg-sheen:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Optical press swell (Liquid Glass tactile response) */
+  .lg-press {
+    transition:
+      transform 380ms var(--lg-ease-spring),
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease;
+  }
+
+  .lg-press:active:not(:disabled) {
+    transform: scale(1.035);
+    transition-duration: 120ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .lg-press-icon {
+    transition:
+      transform 380ms var(--lg-ease-spring),
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease;
+  }
+
+  .lg-press-icon:active:not(:disabled) {
+    transform: scale(1.06);
+    transition-duration: 120ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* Optical specular lens highlights for sliding pill indicators */
+  .lg-pill-lens {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      0 2px 8px -2px rgb(16 54 125 / 0.38);
+  }
+
+  .lg-pill-lens-light {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.96),
+      inset 0 0 0 1px rgb(255 255 255 / 0.65),
+      0 2px 10px rgb(10 25 60 / 0.2);
+  }
+
+  /* Focus halo for glass controls */
+  :is(.lg-chrome, .lg-chrome-dark, .lg-chrome-active):focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow:
+      inset 1.5px 1.5px 0 -0.5px rgb(255 255 255 / 0.9),
+      var(--lg-focus-ring);
+  }
+
+  /* Route transition: fast, crisp spatial entry without blocking clicks */
+  .motion-page-enter {
+    animation: page-enter 210ms var(--ease-out) both;
+  }
+
+  /* In-page content / tab panel cross-enter */
+  .motion-panel-enter {
+    animation: panel-enter 180ms var(--ease-out) both;
+  }
+
+  /* Direction-aware calendar / step swaps */
+  .motion-slide-next {
+    animation: slide-from-right 190ms var(--ease-out) both;
+  }
+
+  .motion-slide-prev {
+    animation: slide-from-left 190ms var(--ease-out) both;
+  }
+
+  /* Non-uniform staggered group entrance (capped total < 280ms) */
+  .motion-stagger-item {
+    animation: stagger-enter 260ms var(--ease-out) var(--stagger-delay, 0ms) both;
+  }
+
+  /* Below-the-fold one-shot scroll reveal (visible by default for safety) */
+  .motion-scroll-reveal {
+    transition:
+      opacity 260ms var(--ease-out),
+      transform 280ms var(--ease-out);
+  }
+
+  .motion-scroll-reveal[data-reveal="hidden"] {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  .motion-scroll-reveal[data-reveal="visible"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* Dynamic list / attachment entrance via @starting-style */
+  .motion-item-enter {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 190ms var(--ease-out),
+      transform 210ms var(--ease-out);
+  }
+
+  @starting-style {
+    .motion-item-enter {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.97);
+    }
+  }
+
+  /* Micro-confirmation spring pop (copy check, completion, swatch check) */
+  .motion-pop-in {
+    animation: pop-in 220ms var(--ease-spring) both;
+  }
+
+  /* Validation error causal nudge */
+  .motion-error-enter {
+    animation: error-nudge 280ms var(--ease-out) both;
+  }
+
+  /* GPU progress fill transition */
+  .motion-progress-fill {
+    transform-origin: left center;
+    transition: transform 420ms var(--ease-out);
+  }
+
+  /* Sonner-inspired interruptible toast with asymmetric spring enter / fast exit */
+  .motion-toast {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      transform 420ms var(--lg-ease-spring),
+      opacity 220ms ease;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  @starting-style {
+    .motion-toast {
+      opacity: 0;
+      transform: translate3d(0, 100%, 0) scale(0.95);
+    }
+  }
+
+  .motion-toast[data-state="entering"] {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0) scale(0.95);
+  }
+
+  .motion-toast[data-state="exiting"] {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0) scale(0.96);
+    pointer-events: none;
+    transition:
+      transform var(--lg-dur-exit) var(--lg-ease-exit),
+      opacity 160ms ease;
+  }
+
+  .motion-toast[data-dragging="true"] {
+    transition: none;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes stagger-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes error-nudge {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(3px, 0, 0);
+  }
+  65% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes reduced-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: remove spatial movement, keep calm opacity & color comprehension */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .motion-press:active:not(:disabled),
+  .motion-press-subtle:active:not(:disabled),
+  .motion-card-lift:hover .motion-card-surface,
+  .motion-card-lift:active .motion-card-surface,
+  .group:hover .motion-arrow-glide,
+  .motion-icon-lift:hover,
+  .motion-icon-lift:active:not(:disabled) {
+    transform: none !important;
+  }
+
+  .motion-page-enter,
+  .motion-panel-enter,
+  .motion-slide-next,
+  .motion-slide-prev,
+  .motion-stagger-item,
+  .motion-pop-in,
+  .motion-error-enter {
+    animation: reduced-fade 150ms ease both !important;
+    animation-delay: 0ms !important;
+  }
+
+  .motion-dropdown,
+  .motion-dropdown[data-open="true"] {
+    transform: none !important;
+    transition: opacity 140ms ease, visibility 0ms linear 140ms;
+  }
+
+  .motion-dropdown[data-open="true"] {
+    transition: opacity 140ms ease, visibility 0ms linear 0ms;
+  }
+
+  .motion-reveal,
+  .motion-reveal[data-open="true"] {
+    transition: opacity 150ms ease, visibility 0ms linear 150ms;
+  }
+
+  .motion-reveal[data-open="true"] {
+    transition: opacity 150ms ease, visibility 0ms linear 0ms;
+  }
+
+  .motion-reveal > div {
+    transform: none !important;
+    transition: none;
+  }
+
+  .motion-clip-indicator {
+    transition: opacity 140ms ease !important;
+  }
+
+  .motion-scroll-reveal[data-reveal="hidden"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .motion-item-enter {
+    transform: none !important;
+    transition: opacity 150ms ease;
+  }
+
+  .motion-toast,
+  .motion-toast[data-state="entering"],
+  .motion-toast[data-state="exiting"] {
+    transform: none !important;
+    transition: opacity 160ms ease;
+  }
+
+  .motion-progress-fill {
+    transition: none;
+  }
+
+  .lg-press:active:not(:disabled),
+  .lg-press-icon:active:not(:disabled) {
+    transform: none !important;
+  }
+
+  .lg-press,
+  .lg-press-icon {
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .lg-sheen::after {
+    display: none;
+  }
+}
+
+/* ── Liquid Glass Mandatory Accessibility Fallbacks ── */
+@media (prefers-reduced-transparency: reduce) {
+  :where(html:not([data-glass-preview="on"])) :is(.lg-chrome, .lg-popover, .lg-panel) {
+    background: #ffffff;
+    color: #18181b;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 2px 10px -4px rgb(15 23 42 / 0.14);
+    outline-color: #d4d4d8;
+  }
+
+  :where(html:not([data-glass-preview="on"])) :is(.lg-chrome-dark, .lg-chrome-active) {
+    background: #10367d;
+    color: #ffffff;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 6px 18px -6px rgb(10 25 60 / 0.35);
+    outline-color: #0b2659;
+  }
+
+  :where(html:not([data-glass-preview="on"])) .lg-sheen::after {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  body::before {
+    display: none;
+  }
+
+  .lg-chrome,
+  .lg-popover,
+  .lg-panel {
+    background: #ffffff;
+    color: #09090b;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline: 2px solid currentColor;
+    box-shadow: none;
+  }
+
+  .lg-chrome-dark,
+  .lg-chrome-active {
+    background: #0b2659;
+    color: #ffffff;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline: 2px solid #ffffff;
+    box-shadow: none;
+  }
+
+  .lg-sheen::after {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  body::before {
+    display: none;
+  }
+
+  .lg-chrome,
+  .lg-chrome-dark,
+  .lg-chrome-active,
+  .lg-popover,
+  .lg-panel {
+    background: Canvas;
+    color: CanvasText;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    outline: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .lg-sheen::after {
+    display: none;
+  }
+}
