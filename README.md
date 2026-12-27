@@ -1,5 +1,14 @@
 # Akademika · Campus Assignment Hub
 
+![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square&logo=react&logoColor=111827)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6.3-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![React Router](https://img.shields.io/badge/React_Router-6.30-CA4245?style=flat-square&logo=reactrouter&logoColor=white)
+![Zustand](https://img.shields.io/badge/Zustand-5.0-433E38?style=flat-square)
+![Recharts](https://img.shields.io/badge/Recharts-2.15-22B5BF?style=flat-square)
+![Vitest](https://img.shields.io/badge/Vitest-3.1-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+
 Akademika is a browser-based demo for managing university courses, assignments, and submissions. It has a responsive Indonesian interface with optional Liquid Glass effects.
 
 ## Features
